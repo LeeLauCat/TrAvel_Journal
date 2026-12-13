@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8eee9">
+  <title>Dear Travels — My little travel diary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Dear Travels home">
+        <span class="brand-mark">♡</span>
+        <span><strong>dear travels</strong><small>little places, lovely memories</small></span>
+      </a>
+      <div class="side-label">MY JOURNAL</div>
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-link active" data-view="home"><span>⌂</span> Overview</button>
+        <button class="nav-link" data-view="trips"><span>▧</span> My travels</button>
+        <button class="nav-link" data-view="map"><span>⌖</span> Places I've been</button>
+        <button class="nav-link" data-view="gallery"><span>▦</span> Photo memories</button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="tiny-flower">✿</span>
+        <p>“We travel not to escape life, but for life not to escape us.”</p>
+        <small>— Robyn Yong</small>
+      </div>
+      
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb">MY LITTLE WORLD <span>/</span> <b id="pageLabel">OVERVIEW</b></div>
+        <button class="add-top" id="openAdd">＋ <span>New memory</span></button>
+      </header>
+
+      <section class="view active" id="homeView">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">A PASSPORT TO MY MEMORIES <span>✧</span></span>
+            <h1>Collect moments,<br><em>not just places.</em></h1>
+            <p>A little corner of the world that's all yours. Keep the places, faces and feelings you never want to forget.</p>
+            <button class="primary-btn" id="heroAdd">＋ Add a travel memory</button>
+          </div>
+          <div class="hero-art">
+            <div class="sun"></div><div class="hero-shell">𓇼</div>
+            <div class="hero-stamp">POSTCARD<br><b>FROM<br>THE HEART</b><span>♡</span></div>
+            <div class="hero-caption">somewhere by the sea · always</div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">THE STORY SO FAR</span><h2>Your travel journal</h2></div>
+          <button class="text-btn" data-go="trips">View all travels <span>→</span></button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">✈</span><div><strong id="tripCount">0</strong><small>Trips remembered</small></div></article>
+          <article class="stat-card"><span class="stat-icon">♡</span><div><strong id="placeCount">0</strong><small>Places explored</small></div></article>
+          <article class="stat-card"><span class="stat-icon">✿</span><div><strong id="photoCount">0</strong><small>Photo memories</small></div></article>
+        </div>
+        <div class="section-heading recent-heading">
+          <div><span class="eyebrow">LITTLE TIME CAPSULES</span><h2>Recent memories</h2></div>
+          <span class="soft-note">Every trip has a story ♡</span>
+        </div>
+        <div class="memory-grid" id="recentGrid"></div>
+        <div class="empty-state" id="homeEmpty"><div>𓇼</div>
+           <h3>Your story starts here</h3>
+           <p>Add your first trip and turn this page into a collection of lovely memories.</p>
+           <button class="primary-btn" id="emptyAdd">Create my first memory</button>
+        </div>
+      </section>
+
+      <section class="view" id="tripsView">
+        <div class="page-intro"><span class="eyebrow">YOUR PERSONAL PASSPORT</span>
+          <h1>My travels <em>& places</em></h1>
+          <p>Every destination deserves a little page of its own.</p>
+        </div>
+        <div class="toolbar"><span id="tripSummary">All your adventures, in one place.</span>
+          <button class="primary-btn" id="tripsAdd">＋ Add a trip</button>
+        </div>
+        <div class="memory-grid trip-grid" id="tripsGrid"></div>
+        <div class="empty-state" id="tripsEmpty"><div>♡</div>
+            <h3>No trips just yet</h3>
+            <p>Your next adventure could be the first page.</p>
+        </div>
+      </section>
+
+      <section class="view" id="mapView">
+        <div class="page-intro">
+          <span class="eyebrow">A WORLD OF LITTLE PINPOINTS</span>
+            <h1>Places I've <em>been</em></h1>
+            <p>A map of the places that have made their way into your heart.</p>
+        </div>
+        <div class="map-card">
+          <div class="map-topline">
+            <span>♡ MY PERSONAL TRAVEL MAP</span>
+            <span class="map-controls">
+              <span id="mapPlaces">0 places pinned</span>
+              <button id="refreshMap" class="map-refresh" type="button">↻ Refresh map</button>
+            </span>
+          </div>
+        <div class="map-key-panel" id="mapKeyPanel">
+          <label for="cartoApiKey">CARTO API KEY</label>
+          <input id="cartoApiKey" type="password" autocomplete="off" placeholder="Paste your free CARTO key here">
+          <button id="saveCartoKey" type="button">Save map key</button>
+          <a href="https://carto.com/basemaps/apikey/" target="_blank" rel="noopener">Get a free key ↗</a>
+          <span id="mapKeyStatus">A key is needed to display the Voyager map.</span>
+        </div>
+        <div id="travelMap">
+          <div class="map-loading">Preparing your map…</div>
+        </div>
+        <p class="map-hint">Pins update whenever your journal changes. Map tiles require an internet connection; add latitude and longitude to pin a new place.</p>
+        </div>
+        <div class="visited-list" id="visitedList"></div>
+      </section>
+
+      <section class="view" id="scrapbookView">
+        <div class="scrapbook-toolbar">
+          <button class="text-btn" id="backToTrips">← Back to my travels</button>
+          <div class="scrapbook-actions">
+            <button class="soft-action" id="editCurrent">Edit memory</button>
+            <button class="soft-action danger-action" id="deleteCurrent">Delete</button>
+          </div>
+        </div>
+        <article class="scrapbook-page" id="scrapbookPage"></article>
+      </section>
+
+      <section class="view" id="galleryView">
+        <div class="page-intro">
+          <span class="eyebrow">LITTLE MOMENTS, FOREVER</span>
+          <h1>Photo <em>memories</em></h1>
+          <p>A scrapbook of sunsets, favourite corners and everything in between.</p>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <div class="empty-state" id="galleryEmpty">
+          <div>✿</div>
+          <h3>Your photo wall is waiting</h3>
+          <p>Upload photos when you add a travel memory.</p>
+          <button class="primary-btn" id="galleryAdd">＋ Add a memory</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="memoryModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div><span class="eyebrow">SAVE A LITTLE MOMENT</span>
+          <h2 id="modalTitle">New travel memory</h2>
+        </div>
+        <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+      </div>
+      <form id="memoryForm">
+        <input type="hidden" id="entryId">
+        <label>Destination or trip name 
+          <input id="destination" required maxlength="80" placeholder="e.g. A weekend in Cape Town">
+        </label>
+        <div class="form-row">
+          <label>Country / region <input id="country" maxlength="70" placeholder="e.g. South Africa"></label>
+          <label>Date visited <input id="visitDate" type="date"></label>
+        </div>
+        <label>Your little story 
+          <textarea id="notes" rows="4" maxlength="1500" placeholder="What did you see, taste, feel? Write it all down..."></textarea>
+        </label>
+        <div class="form-row">
+          <label>Latitude <input id="latitude" type="number" step="any" min="-90" max="90" placeholder="-33.9249"></label>
+          <label>Longitude <input id="longitude" type="number" step="any" min="-180" max="180" placeholder="18.4241"></label>
+        </div>
+        <label class="upload-label">Photographs 
+          <span class="upload-box">
+            <span class="upload-icon">＋</span>
+            <b>Choose your photos</b>
+            <small>JPG, PNG or WEBP · multiple photos welcome</small>
+            <input id="photos" type="file" accept="image/*" multiple>
+          </span>
+        </label>
+        <div class="photo-preview" id="photoPreview"></div>
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" id="cancelModal">Cancel</button>
+          <button type="submit" class="primary-btn">Save this memory ♡</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
